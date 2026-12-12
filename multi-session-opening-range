@@ -4,19 +4,12 @@ indicator("Multi-Session Opening Range", overlay=true, max_lines_count=500)
 // Global Settings
 const string GLOBAL = "Global Settings"
 
-lineWidth = input.int(1, "Line Thickness", minval=1, maxval=5, group=GLOBAL)
+lineWidth = input.int(5, "Line Thickness", minval=1, maxval=5, group=GLOBAL)
 
 // Opening Range
 showOpeningRange = input.bool(true, "Show Opening Range Lines", group=GLOBAL)
 openingRangeHighColor = input.color(#2196F3, "Opening Range High Color", group=GLOBAL)
 openingRangeLowColor = input.color(#F23645, "Opening Range Low Color", group=GLOBAL)
-
-// Half Range
-const string HR = "Half Range"
-
-showHalfRange = input.bool(true, "Show Half Range Lines", group=HR)
-upperHalfRangeColor = input.color(#2196F3, "Upper Half Range Color", group=HR)
-lowerHalfRangeColor = input.color(#F23645, "Lower Half Range Color", group=HR)
 
 // New York Session
 const string NY = "New York Session"
@@ -83,14 +76,8 @@ processSession(
 
     var float rangeHigh = na
     var float rangeLow = na
-    var float upperHalfRange = na
-    var float lowerHalfRange = na
 
     var bool rangeReady = false
-    var bool halfRangeConfirmed = false
-
-    var int upperQualifiedAt = na
-    var int lowerQualifiedAt = na
 
     var int lastSession = na
     var int lastProcessed = na
@@ -129,15 +116,8 @@ processSession(
 
                     rangeHigh := na
                     rangeLow := na
-                    upperHalfRange := na
-                    lowerHalfRange := na
 
                     rangeReady := false
-                    halfRangeConfirmed := false
-
-                    upperQualifiedAt := na
-                    lowerQualifiedAt := na
-
                     rangeBars := 0
 
                 // Opening Range
@@ -148,11 +128,6 @@ processSession(
                     rangeBars += 1
 
                     if not rangeReady and candleCloseTime == rangeEnd and rangeBars == rangeMinutes
-                        float halfRange = (rangeHigh - rangeLow) / 2.0
-
-                        upperHalfRange := math.round_to_mintick(rangeHigh + halfRange)
-                        lowerHalfRange := math.round_to_mintick(rangeLow - halfRange)
-
                         rangeReady := true
 
                         if showOpeningRange
@@ -167,45 +142,6 @@ processSession(
                                  sessionEnd,
                                  rangeLow,
                                  openingRangeLowColor)
-
-                // Half Range
-                bool activeSession = rangeReady and lastSession == startTime and candleTime >= rangeEnd and candleCloseTime < sessionEnd
-
-                if showHalfRange and activeSession and not halfRangeConfirmed
-
-                    if candleClose > upperHalfRange
-                        lowerQualifiedAt := na
-
-                        if not na(upperQualifiedAt) and candleTime == upperQualifiedAt
-                            drawLine(
-                                 upperQualifiedAt,
-                                 sessionEnd,
-                                 upperHalfRange,
-                                 upperHalfRangeColor)
-
-                            halfRangeConfirmed := true
-                            upperQualifiedAt := na
-                        else
-                            upperQualifiedAt := candleCloseTime
-
-                    else if candleClose < lowerHalfRange
-                        upperQualifiedAt := na
-
-                        if not na(lowerQualifiedAt) and candleTime == lowerQualifiedAt
-                            drawLine(
-                                 lowerQualifiedAt,
-                                 sessionEnd,
-                                 lowerHalfRange,
-                                 lowerHalfRangeColor)
-
-                            halfRangeConfirmed := true
-                            lowerQualifiedAt := na
-                        else
-                            lowerQualifiedAt := candleCloseTime
-
-                    else
-                        upperQualifiedAt := na
-                        lowerQualifiedAt := na
 
     true
 
