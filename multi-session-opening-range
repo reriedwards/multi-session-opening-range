@@ -4,7 +4,7 @@ indicator("Multi-Session Opening Range", overlay=true, max_lines_count=500)
 // Global Settings
 const string GLOBAL = "Global Settings"
 
-lineWidth = input.int(5, "Line Thickness", minval=1, maxval=5, group=GLOBAL)
+lineWidth = input.int(2, "Line Thickness", minval=1, maxval=5, group=GLOBAL)
 
 // Opening Range
 showOpeningRange = input.bool(true, "Show Opening Range Lines", group=GLOBAL)
